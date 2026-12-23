@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiln & Canopy hero prototype</title>
+<meta name="claude:search" content="An interactive homepage hero prototype for Kiln & Canopy, an outdoor kitchen company. A model of a dark contemporary outdoor kitchen terrace sits on a plain limestone page; a day and night control swaps the whole page, and switches turn the fire, lights, louvres, heaters and table setting on and off. Numbered dots open short notes on the oven, cooking line, island, roof, table, lounge and fire circle. Serif capitals, limestone by day and warm black at night.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: one screen. The model fills a 16:9 stage; headline top left and switches top right sit on the image's own empty margin, so type never crosses the scene. --k runs 0 (day) to 1 (night) and drives every colour. */
+  --k:0;
+  --page:color-mix(in srgb,#12100E calc(var(--k)*100%),#E6E1D8);
+  --ink:color-mix(in srgb,#EAE3D7 calc(var(--k)*100%),#1C2620);
+  --soft:color-mix(in srgb,#B2A99D calc(var(--k)*100%),#4F5750);
+  --rule:color-mix(in srgb,#453D36 calc(var(--k)*100%),#B9B4A9);
+  --ember:color-mix(in srgb,#D98A5E calc(var(--k)*100%),#A84E28);
+  --clay:#CF7A4E;
+  --display:"Cormorant Garamond",Georgia,serif;--body:Archivo,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font:500 15px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ember);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;gap:28px;height:72px;padding:0 clamp(16px,3vw,40px);border-bottom:1px solid var(--rule)}
+.mark{font:300 26px/1 var(--display);text-transform:uppercase;letter-spacing:-.02em;white-space:nowrap}
+.nav{display:flex;gap:26px;margin-left:auto;font-size:14px;color:var(--soft)}
+.nav a:hover{color:var(--ink)}
+.mode{display:flex;border:1px solid var(--rule);border-radius:2px;padding:2px}
+.mode button{height:30px;padding:0 14px;font-size:13px;font-weight:600;border-radius:1px;color:var(--soft)}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.cta{height:38px;padding:0 18px;font-size:14px;font-weight:600;border-radius:2px;background:var(--ink);color:var(--page);outline:1px solid var(--ink);outline-offset:4px;white-space:nowrap;display:inline-flex;align-items:center}
+@media (max-width:980px){.nav{display:none}.mode{margin-left:auto}}
+@media (max-width:560px){.cta{display:none}.mark{font-size:22px}}
+</style>
+<header class="bar">
+  <a class="mark" href="#">Kiln &amp; Canopy</a>
+  <nav class="nav" aria-label="Sections"><a href="#">The kitchen</a><a href="#">How we build</a><a href="#">Projects</a><a href="#">Budget guide</a></nav>
+  <div class="mode" role="group" aria-label="Time of day">
+    <button id="mDay" aria-pressed="true">Day</button><button id="mNight" aria-pressed="false">Night</button>
+  </div>
+  <a class="cta" href="#">Start your brief</a>
+</header>
+
+<style>
+.hero{padding:0 clamp(0px,1.5vw,24px)}
+.frame{position:relative;container-type:inline-size;width:min(100%,calc((100svh - 118px)*16/9));min-width:min(100%,720px);margin:0 auto}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y}
+.stage img.poster,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage img.poster{object-fit:cover;object-position:52% 50%}
+.stage canvas{opacity:0;transition:opacity .5s}
+.stage canvas.on{opacity:1}
+.stage video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;transition:opacity .8s;pointer-events:none;z-index:2}
+.stage video.on{opacity:1;transition:none}
+.head,.panel,.tabs,.cap,.fallback{z-index:4}
+.head{position:absolute;left:3.2cqw;top:3.4cqw;width:36cqw;pointer-events:none}
+.head h1{font:300 4.5cqw/.86 var(--display);text-transform:uppercase;letter-spacing:-.03em;text-wrap:balance}
+.head p{margin-top:1.5cqw;max-width:24cqw;font-size:max(13px,1.06cqw);color:var(--soft)}
+.panel{position:absolute;right:3cqw;top:3.2cqw;width:max(190px,15.5cqw)}
+.panel h2{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);padding-bottom:8px}
+.sw{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;border-top:1px solid var(--rule);font-weight:600;font-size:14px;text-align:left}
+.sw:last-child{border-bottom:1px solid var(--rule)}
+.sw i{position:relative;flex:none;width:34px;height:18px;border:1px solid var(--ink);border-radius:2px}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:1px;background:var(--ink);opacity:.28;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .3s}
+.sw[aria-checked=true] i::after{transform:translateX(16px);opacity:1;background:var(--ember)}
+.sw[disabled]{color:var(--soft);cursor:default}
+.sw[disabled] i{border-color:var(--rule)}
+.sw small{font-weight:500;font-size:11px;color:var(--soft);margin-left:auto;margin-right:10px}
+.tabs{position:absolute;left:3.2cqw;bottom:2.6cqw;display:flex;gap:18px;font-size:13px;font-weight:600}
+.tabs span,.tabs button{color:var(--soft);font-weight:600;padding-bottom:3px;border-bottom:1px solid transparent}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+.panel[hidden]{display:none}
+.sw b{font-weight:500;font-size:12px;color:var(--soft);width:22px;flex:none}
+.sw.st{justify-content:flex-start}
+.sw.st[aria-current]{color:var(--ember)}
+.sw.st[aria-current] b{color:var(--ember)}
+.frame.walk .head{display:none}
+.frame.walk .panel{background:var(--page);padding:14px 16px 6px;border:1px solid var(--rule);border-radius:2px;width:max(220px,17cqw)}
+.frame.walk .tabs,.frame.walk .cap{background:var(--page);padding:8px 12px 6px;border:1px solid var(--rule);border-radius:2px}
+#zsw{margin-top:14px}
+.zcap{font-size:13px;color:var(--soft);padding:10px 0 8px;min-height:4.4em}
+.tabs em{font-style:normal;font-weight:500;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-left:5px;opacity:.7}
+.pan{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--page) 55%,transparent);z-index:3;display:none;pointer-events:none}
+.pan i{position:absolute;top:0;bottom:0;background:var(--ink)}
+.hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:none;pointer-events:none;white-space:nowrap;
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--page);border:1px solid var(--rule);border-radius:2px;padding:7px 11px 6px;transition:opacity .6s}
+.hint.off{opacity:0}
+.stage.crop .pan,.stage.crop .hint{display:block}
+.cap{position:absolute;right:3cqw;bottom:2.6cqw;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:right}
+.pin{position:absolute;left:0;top:0;width:0;height:0;z-index:3}
+.pin>button{position:absolute;left:-18px;top:-18px;width:36px;height:36px;display:grid;place-items:center}
+.pin>button::before{content:attr(data-n);width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--page);color:var(--ink);border:1px solid var(--ink);font-size:11px;font-weight:600;transition:background .25s,color .25s}
+.pin>button:hover::before,.pin.open>button::before{background:var(--clay);border-color:var(--clay);color:#1C1713}
+.card{position:absolute;left:18px;bottom:14px;width:236px;padding:14px 16px;background:var(--page);border:1px solid var(--rule);border-radius:2px;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .2s,transform .25s,visibility .2s}
+.pin.left .card{left:auto;right:18px}
+.pin.down .card{bottom:auto;top:14px}
+.pin.open{z-index:6}
+.pin.open .card{opacity:1;visibility:visible;transform:none}
+.card h3{font:400 22px/1 var(--display);text-transform:uppercase;letter-spacing:-.02em}
+.card p{margin-top:8px;font-size:13.5px;color:var(--soft)}
+.fallback{display:none;position:absolute;left:3.2cqw;bottom:6cqw;font-size:12px;color:var(--soft);max-width:30cqw}
+.nogl .fallback{display:block}
+@media (max-width:820px){
+  .hero{padding:0}
+  .frame{width:100%;min-width:0;display:flex;flex-direction:column}
+  .stage{aspect-ratio:1/1;cursor:grab}
+  .head,.panel,.tabs,.cap{position:static;width:auto}
+  .head{padding:22px 16px 14px;pointer-events:auto}
+  .head h1{font-size:clamp(40px,12.5vw,64px)}
+  .head p{max-width:34ch;font-size:14px;margin-top:12px}
+  .panel{padding:8px 16px 0}
+  .tabs{padding:18px 16px 0;flex-wrap:wrap}
+  .cap{padding:14px 16px 28px;text-align:left}
+  .card{width:210px}
+  .fallback{position:static;padding:8px 16px;max-width:none}
+  .frame.walk .head{display:block}
+  .frame.walk .panel,.frame.walk .tabs,.frame.walk .cap{background:none;border:0;width:auto}
+  .frame.walk .panel{padding:8px 16px 0}.frame.walk .tabs{padding:18px 16px 0}.frame.walk .cap{padding:14px 16px 28px}
+}
+</style>
+<main class="hero">
+  <div class="frame" id="frame">
+    <header class="head" id="head">
+      <h1>The kitchen,<br>taken outside</h1>
+      <p id="lede" aria-live="polite">Designed and built around your house. Turn the fire on, close the roof, see it after dark.</p>
+    </header>
+    <div class="stage" id="stage">
+      <img class="poster" id="poster" alt="A dark-framed outdoor kitchen pavilion with an oak slatted wall, a limestone island, a dining table, a lounge and a sunken fire circle on a limestone terrace" src="img/d_base.jpg">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <video id="vid" muted playsinline preload="none" aria-hidden="true"></video>
+      <div id="pins"></div>
+      <div class="pan" aria-hidden="true"><i id="panI"></i></div><div class="hint" id="hint" aria-hidden="true">Drag to look round</div>
+    </div>
+    <section class="panel" id="panel" aria-label="Kitchen switches"><h2>Switches</h2></section>
+    <section class="panel" id="build" aria-label="Build stages" hidden><h2>How it is built</h2><div id="stages"></div></section>
+    <section class="panel" id="walk" aria-label="Walk round" hidden><h2>Walk round</h2><div id="zones"></div><div id="zsw"></div><p class="zcap" id="zcap" aria-live="polite"></p></section>
+    <nav class="tabs" aria-label="Views"><button id="tModel" aria-current="true">Model</button><button id="tWalk">Walk</button><button id="tBuild">Build</button><span>Plan<em>next</em></span></nav>
+    <p class="cap">Design visual. Placeholder imagery.</p>
+    <p class="fallback">This browser cannot run the switches. Day and night still work.</p>
+  </div>
+</main>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), root=document.documentElement, stage=$('#stage'), cv=$('#cv'), poster=$('#poster');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, ease=t=>t*t*(3-2*t);
+
+/* ---------- content ---------- */
+const SW=[
+  {id:'fire', label:'Fire',     day:true,  exp:1},
+  {id:'light',label:'Lights',   day:false, exp:1.7},
+  {id:'louv', label:'Louvres open', day:true, exp:1},
+  {id:'heat', label:'Heaters',  day:false, exp:1},
+  {id:'table',label:'Table laid', day:true, exp:1}
+];
+const PINS=[
+  {x:.431,y:.425,t:'Oven and smoker',p:'A wood-fired oven and a built-in smoker share one monolith, with the flue taken up through the roof.'},
+  {x:.581,y:.462,t:'Cooking line',p:'Prep, cook, wash, left to right. Grill and plancha built in flush, fridge drawers under the prep end.'},
+  {x:.522,y:.545,t:'Island',p:'Limestone, with a dual-zone wine fridge at one end and four seats facing the cook.'},
+  {x:.47,y:.285,t:'Louvred roof',p:'Open for sun and smoke, closed for rain. Heaters and lighting sit inside the frame.'},
+  {x:.797,y:.6,t:'Table',p:'Ten places under an oak-slatted pergola, a few steps from the sink.'},
+  {x:.2,y:.585,t:'Lounge',p:'A corner sofa turned towards the kitchen and the fire.'},
+  {x:.703,y:.775,t:'Fire circle',p:'Sunk two steps into the paving, so it never blocks the view of the kitchen.'}
+];
+const BUILD=[
+  {t:'Groundworks',c:'Everything that makes it work goes in first: footings, drainage, and gas, water and power.',img:'img/b1.jpg'},
+  {t:'Structure',c:'The frame goes up and the masonry takes shape around the oven and the cooking line.',img:'img/b2.jpg'},
+  {t:'Roof and stone',c:'Louvres on, slatted walls fitted, worktops and paving laid.',img:'img/b3.jpg'},
+  {t:'Fit-out',c:'Oven, grill, plancha, sink and wine fridge connected and tested, with the flue through the roof.',img:'img/b4.jpg'},
+  {t:'Finish',c:'Furnished, planted and ready for the first evening.',img:'img/d_base.jpg'}
+];
+const ZONES=[
+  {t:'Terrace',c:'The whole terrace from the garden side, at standing height.',pins:[
+    {x:.34,y:.53,t:'Oven and smoker',p:'One monolith, with the flue through the roof.'},{x:.5,y:.63,t:'Island',p:'Four seats facing the cook, wine fridge at the end.'},
+    {x:.84,y:.64,t:'Table',p:'Ten places under the oak pergola.'},{x:.15,y:.71,t:'Lounge',p:'Turned towards the kitchen and the fire.'},{x:.91,y:.86,t:'Fire circle',p:'Sunk two steps into the paving.'}]},
+  {t:'Island',c:'Four seats facing the cook, with everything behind in one line.',pins:[
+    {x:.29,y:.53,t:'Oven',p:'Wood-fired, clay-lined, lit an hour before you eat.'},{x:.56,y:.57,t:'Grill and plancha',p:'Built in flush with the worktop.'},
+    {x:.71,y:.73,t:'Wine fridge',p:'Dual zone, in the end of the island.'},{x:.5,y:.28,t:'Louvred roof',p:'Open for sun and smoke, closed for rain.'}]},
+  {t:'Oven and smoker',c:'Where the fire is. Logs below, smoker alongside, flue straight up through the roof.',pins:[
+    {x:.41,y:.5,t:'Oven',p:'A single clay-lined arch in a dark monolith.'},{x:.525,y:.46,t:'Smoker',p:'Built in, behind a flush steel door.'},
+    {x:.4,y:.77,t:'Log store',p:'A dry niche directly under the oven.'},{x:.85,y:.53,t:'Grill',p:'An arm’s length from the oven.'}]},
+  {t:'Table',c:'Ten places under oak slats, a few steps from the sink.',pins:[
+    {x:.62,y:.76,t:'Table',p:'Solid oak, ten places.'},{x:.69,y:.12,t:'Pergola',p:'Oak slats on the same dark frame as the kitchen.'},{x:.41,y:.44,t:'Kitchen',p:'Close enough to pass a plate.'}]},
+  {t:'Lounge',c:'A corner sofa facing the kitchen, with the fire circle and the table to the right.',pins:[
+    {x:.1,y:.68,t:'Sofa',p:'Deep, low and weatherproof.'},{x:.42,y:.6,t:'Kitchen',p:'In view from every seat.'},{x:.79,y:.6,t:'Table',p:'Under the pergola, beside the kitchen.'},{x:.87,y:.84,t:'Fire circle',p:'In front of the table, a few steps from the sofa.'}]},
+  {t:'Fire circle',c:'Sunk two steps into the paving in the corner of the terrace, in front of the table.',pins:[
+    {x:.65,y:.88,t:'Fire bowl',p:'Steel, wood-burning, at the centre of the circle.'},{x:.52,y:.79,t:'Bench',p:'Curved limestone with loose cushions.'},
+    {x:.45,y:.6,t:'Kitchen',p:'Seen across the terrace.'},{x:.79,y:.65,t:'Table',p:'Directly behind, under the pergola.'},{x:.14,y:.65,t:'Lounge',p:'On the other side of the terrace.'}]}
+];
+ZONES.forEach((z,i)=>{z.d='img/z'+(i+1)+'d.jpg';z.n='img/z'+(i+1)+'n.jpg';z.sw=[['fire'],['light','louv'],['fire'],['table'],['fire'],['fire']][i];z.fx=[.5,.5,.44,.56,.5,.58][i]});
+const IMG={d:{base:'img/d_base.jpg',fire:'img/d_fire.jpg',louv:'img/d_louv.jpg',table:'img/d_table.jpg'},
+           n:{base:'img/n_base.jpg',fire:'img/n_fire.jpg',light:'img/n_light.jpg',lightfire:'img/n_lightfire.jpg',louv:'img/n_louv.jpg',heat:'img/n_heat.jpg',table:'img/n_table.jpg'}};
+
+/* ---------- state ---------- */
+const on={}, w={}; SW.forEach(s=>{on[s.id]=true;w[s.id]=0});
+let mode='model', bpos=4, bTo=4, bShown=-1; const btex=[];
+let zFrom=0, zTo=0, zT=1, clipOn=false;
+const vid=$('#vid'), CLIPS=ZONES.map((z,i)=>'clips/c'+(i+1)+'.mp4');
+const USE_CLIPS=true; /* walk clips off until rendered moves replace the AI ones */
+function cue(i){ if(!USE_CLIPS||calm||!vid.canPlayType('video/mp4'))return; if(vid.dataset.i!==String(i)){vid.dataset.i=i;vid.preload='auto';vid.src=CLIPS[i];vid.load()} }
+function endClip(){ if(!clipOn)return; clipOn=false; vid.classList.remove('on'); pinsEl.style.visibility=''; setTimeout(()=>{if(!clipOn){vid.pause();cue(zTo)}},850); }
+vid.addEventListener('ended',endClip);vid.addEventListener('timeupdate',()=>{if(clipOn&&vid.duration&&vid.currentTime>vid.duration-.15)endClip()}); const ztex=ZONES.map(()=>({d:{},n:{}}));let zBtns=[];
+let night=false, k=0, kFrom=0, kTo=0, kT=1, dirty=true, focusX=.52, focusTo=.52, glOK=false;
+const hr=new Date().getHours(); night=(hr>=17||hr<7);
+
+/* ---------- switches ---------- */
+const panel=$('#panel');
+function mkSwitch(s){
+  const b=document.createElement('button');b.className='sw';b.setAttribute('role','switch');b.setAttribute('aria-checked','true');
+  b.innerHTML='<span>'+s.label+'</span>'+(s.day?'':'<small>night</small>')+'<i></i>';
+  b.onclick=ev=>{ ev.stopPropagation(); if(b.disabled)return; on[s.id]=!on[s.id]; syncSwitches(); dirty=true; };
+  return b;
+}
+SW.forEach(s=>{s.el=mkSwitch(s);panel.append(s.el)});
+function syncSwitches(){ SW.map(s=>[s,s.el]).concat(zBtns).forEach(([s,el])=>{ const avail=glOK&&(night||s.day); el.disabled=!avail; el.setAttribute('aria-checked',avail&&on[s.id]); }); }
+
+/* ---------- day and night ---------- */
+function setMode(n,instant){
+  night=n; $('#mDay').setAttribute('aria-pressed',!n); $('#mNight').setAttribute('aria-pressed',n);
+  poster.src=mode==='walk'?ZONES[zTo][n?'n':'d']:(n?IMG.n.base:IMG.d.base);
+  kFrom=k; kTo=n?1:0; kT=(instant||calm)?1:0; if(kT===1){k=kTo;paint()}
+  syncSwitches(); dirty=true;
+}
+function paint(){ const kb=ease(clamp(k*1.5-.5)); root.style.setProperty('--k',kb.toFixed(3)); }
+$('#mDay').onclick=()=>{if(mode==='build')setView('model');setMode(false)}; $('#mNight').onclick=()=>{if(mode==='build')setView('model');setMode(true)};
+
+/* ---------- build view ---------- */
+const stagesEl=$('#stages'), LEDE=$('#lede').textContent;
+BUILD.forEach((b,i)=>{const e=document.createElement('button');e.className='sw st';e.innerHTML='<b>'+(i+1)+'</b><span>'+b.t+'</span>';e.onclick=()=>{bTo=i;dirty=true};b.el=e;stagesEl.append(e)});
+function setView(v){
+  if(v===mode)return; if(v!=='model'&&!glOK)return; mode=v; closePins(); endClip();
+  $('#tModel').toggleAttribute('aria-current',v==='model');$('#tBuild').toggleAttribute('aria-current',v==='build');$('#tWalk').toggleAttribute('aria-current',v==='walk');
+  $('#panel').hidden=v!=='model';$('#build').hidden=v!=='build';$('#walk').hidden=v!=='walk';pinsEl.style.display=v==='build'?'none':'';
+  $('#frame').classList.toggle('walk',v==='walk');
+  if(v==='walk'){zFrom=zTo;zT=1;goZone(zTo,true)}else{setPins(PINS);focusTo=.52}
+  poster.src=v==='walk'?ZONES[zTo][night?'n':'d']:(night?IMG.n.base:IMG.d.base);
+  if(v==='build'){setMode(false);bpos=calm?4:0;bTo=4;bShown=-1;BUILD.forEach((b,i)=>{if(!btex[i])loadB(i)})}
+  if(v==='model')$('#lede').textContent=LEDE;
+  dirty=true;
+}
+$('#tModel').onclick=()=>setView('model');$('#tBuild').onclick=()=>setView('build');$('#tWalk').onclick=()=>setView('walk');
+
+/* ---------- walk view ---------- */
+const zonesEl=$('#zones');
+ZONES.forEach((z,i)=>{const e=document.createElement('button');e.className='sw st';e.innerHTML='<b>'+(i+1)+'</b><span>'+z.t+'</span>';e.onclick=ev=>{ev.stopPropagation();goZone(i)};z.el=e;zonesEl.append(e)});
+function loadZ(i,vars){['d','n'].forEach(m=>{const T=ztex[i][m];['base'].concat(vars?ZONES[i].sw.filter(id=>m==='n'||SW.find(x=>x.id===id).day):[]).forEach(id=>{
+  if(id in T)return;T[id]=null;const im=new Image();im.onload=()=>{const t=mkTex();gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);T[id]=t;dirty=true};
+  im.src='img/z'+(i+1)+m+(id==='base'?'':'_'+id)+'.jpg'})})}
+function goZone(i,instant){
+  closePins(); if(!instant&&i===zTo)return;
+  if(clipOn){clipOn=false;vid.classList.remove('on');vid.pause();pinsEl.style.visibility=''}
+  const play=!instant&&!calm&&!night&&k===0&&i===(zTo+1)%ZONES.length&&vid.dataset.i===String(zTo)&&vid.readyState>=3;
+  if(play){ vid.currentTime=0; const pr=vid.play(); clipOn=true; vid.classList.add('on'); pinsEl.style.visibility='hidden'; if(pr&&pr.catch)pr.catch(()=>{clipOn=false;vid.classList.remove('on');pinsEl.style.visibility=''}); instant=true; zFrom=i; zT=1; }
+  if(!instant){zFrom=zTo;zT=calm?1:0} zTo=i; loadZ(i,true);
+  const zs=$('#zsw');zs.textContent='';zBtns=ZONES[i].sw.map(id=>{const sw=SW.find(x=>x.id===id),el=mkSwitch(sw);zs.append(el);return [sw,el]});syncSwitches();
+  focusTo=ZONES[i].fx; if(instant&&!clipOn)focusX=focusTo;
+  ZONES.forEach((z,j)=>{z.el.toggleAttribute('aria-current',j===i)}); $('#zcap').textContent=ZONES[i].c;
+  poster.src=ZONES[i][night?'n':'d']; setPins(ZONES[i].pins);
+  ZONES.forEach((z,j)=>setTimeout(()=>loadZ(j),600+j*250)); if(!clipOn)cue(i); dirty=true;
+}
+
+/* ---------- pins ---------- */
+const pinsEl=$('#pins');
+let curPins=[];
+function setPins(list){ if(list===curPins)return; curPins=list; pinsEl.textContent=''; list.forEach((p,i)=>{
+  const e=document.createElement('div');e.className='pin';
+  e.innerHTML='<button data-n="'+String.fromCharCode(65+i)+'" aria-label="'+p.t+'" aria-expanded="false"></button><div class="card"><h3>'+p.t+'</h3><p>'+p.p+'</p></div>';
+  const b=e.firstChild; b.onclick=ev=>{ev.stopPropagation();const o=e.classList.contains('open');closePins();if(!o){e.classList.add('open');b.setAttribute('aria-expanded','true')}};
+  p.el=e; pinsEl.append(e);
+}); if(SWd>1)layout(); }
+function closePins(){document.querySelectorAll('.pin.open').forEach(e=>{e.classList.remove('open');e.firstChild.setAttribute('aria-expanded','false')})}
+addEventListener('click',closePins); addEventListener('keydown',e=>{if(e.key==='Escape')closePins()});
+
+/* ---------- view: full frame on wide stages, cropped and draggable on narrow ones ---------- */
+let view=[0,0,1,1], SWd=1, SHd=1;
+function layout(){
+  const r=stage.getBoundingClientRect(); SWd=r.width; SHd=r.height;
+  const a=SWd/SHd, A=16/9, fw=Math.min(1,a/A), x0=clamp(focusX-fw/2,0,1-fw);
+  view=[x0,0,fw,1];
+  poster.style.objectPosition=(fw<1?(x0/(1-fw))*100:50)+'% 50%'; $('#vid').style.objectPosition=poster.style.objectPosition;
+  stage.classList.toggle('crop',fw<.999); $('#panI').style.left=(x0*100)+'%'; $('#panI').style.width=(fw*100)+'%';
+  curPins.forEach(p=>{const x=(p.x-x0)/fw*SWd,y=p.y*SHd;p.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    p.el.style.display=(x<14||x>SWd-14)?'none':'';p.el.classList.toggle('left',x>SWd*.6);p.el.classList.toggle('down',y<SHd*.42)});
+  const d=Math.min(devicePixelRatio||1,2),cw=Math.round(SWd*d),ch=Math.round(SHd*d);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+  dirty=true;
+}
+let drag=null;
+stage.addEventListener('pointerdown',e=>{if(view[2]<1&&!e.target.closest('button')){drag={x:e.clientX,f:focusX};$('#hint').classList.add('off')}});
+addEventListener('pointermove',e=>{if(!drag)return;focusX=focusTo=clamp(drag.f-(e.clientX-drag.x)/SWd*view[2],view[2]/2,1-view[2]/2);layout()});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('resize',layout);
+setTimeout(()=>$('#hint').classList.add('off'),7000);
+
+/* ---------- WebGL: each mode is its base still multiplied by the ratio of every switched-off still, then day and night are blended ---------- */
+const gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false});
+let P1,P2,U1={},U2={},fbo={},tex={d:{},n:{}};
+const VS='attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
+const FS1='precision highp float;varying vec2 v;uniform sampler2D B,V0,V1,V2,V3,V4,V5;uniform float w[6];uniform float e[6];'+
+ 'vec3 r(sampler2D t,vec3 b,float k,float x){vec3 s=texture2D(t,v).rgb;vec3 d=abs(s-b);float z=smoothstep(.012,.04,max(d.r,max(d.g,d.b)));vec3 q=(s+.012)/(b+.012);return mix(vec3(1.),pow(min(q,vec3(1.)),vec3(x))*mix(max(q,vec3(1.)),vec3(1.),step(1.01,x)),k*z);}'+
+ 'void main(){vec3 b=texture2D(B,v).rgb;vec3 m=vec3(1.);'+
+ 'if(w[0]>0.)m*=r(V0,b,w[0],e[0]);if(w[1]>0.)m*=r(V1,b,w[1],e[1]);if(w[2]>0.)m*=r(V2,b,w[2],e[2]);if(w[3]>0.)m*=r(V3,b,w[3],e[3]);if(w[4]>0.)m*=r(V4,b,w[4],e[4]);if(w[5]>0.)m*=r(V5,b,w[5],e[5]);'+
+ 'gl_FragColor=vec4(clamp((b+.012)*m-.012,0.,1.),1.);}';
+const FS2='precision highp float;varying vec2 v;uniform sampler2D D,N;uniform float k;uniform vec4 view;uniform vec3 pd,pn,ds,no;uniform float fd;'+
+ 'void main(){vec2 u=vec2(view.x+v.x*view.z,view.y+(1.-v.y)*view.w);vec3 d=texture2D(D,u).rgb*ds;vec3 n=max(texture2D(N,u).rgb+no,0.);'+
+ 'float l=dot(n,vec3(.3,.6,.1));float kk=clamp(k*1.5-.5*(1.-smoothstep(.07,.5,l)),0.,1.);kk=kk*kk*(3.-2.*kk);'+
+ 'float kb=clamp(k*1.5-.5,0.,1.);kb=kb*kb*(3.-2.*kb);vec3 c=mix(d,n,kk);vec3 pg=mix(pd,pn,kb);'+
+ 'float f=smoothstep(0.,.05,min(u.x,1.-u.x))*smoothstep(0.,.07,min(u.y,1.-u.y));gl_FragColor=vec4(mix(pg,c,mix(1.,f,fd)),1.);}';
+const FS3='precision highp float;varying vec2 v;uniform sampler2D A,C;uniform float t;void main(){gl_FragColor=vec4(mix(texture2D(A,v).rgb,texture2D(C,v).rgb,t),1.);}';
+let P3,U3={},tmp={};
+function loadB(i){const im=new Image();im.onload=()=>{const t=mkTex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);btex[i]=t;dirty=true};im.src=BUILD[i].img}
+function passB(){
+  const a=Math.min(3,Math.floor(bpos)),A=btex[a],C=btex[a+1];if(!A||!C)return false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.d.f);gl.viewport(0,0,1920,1080);gl.useProgram(P3);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,A);gl.uniform1i(U3.A,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,C);gl.uniform1i(U3.C,1);
+  const f=bpos-a;gl.uniform1f(U3.t,f*f*(3-2*f));gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+function passZ(m,flick){
+  const To=ztex[zTo][m],Fr=ztex[zFrom][m];
+  if(zT>=1||zFrom===zTo||!Fr.base)return pass1(To,fbo[m],m,flick,true);
+  if(!pass1(Fr,tmp.a,m,flick,true)||!pass1(To,tmp.b,m,flick,true))return false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo[m].f);gl.viewport(0,0,1920,1080);gl.useProgram(P3);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tmp.a.t);gl.uniform1i(U3.A,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tmp.b.t);gl.uniform1i(U3.C,1);
+  gl.uniform1f(U3.t,zT*zT*(3-2*zT));gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+function prog(fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+function mkTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(a=>gl.texParameteri(gl.TEXTURE_2D,a[0],a[1]));return t}
+function mkFbo(){const t=mkTex();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1920,1080,0,gl.RGBA,gl.UNSIGNED_BYTE,null);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return {f,t}}
+function load(m,id){return new Promise(ok=>{const im=new Image();im.onload=()=>{const t=mkTex();gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);tex[m][id]=t;dirty=true;ok()};im.onerror=()=>ok();im.src=IMG[m][id]})}
+function init(){
+  if(!gl)throw new Error('no webgl');
+  P1=prog(FS1);P2=prog(FS2);P3=prog(FS3);['A','C','t'].forEach(n=>U3[n]=gl.getUniformLocation(P3,n));
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  ['B','V0','V1','V2','V3','V4','V5','w[0]','e[0]'].forEach(n=>U1[n]=gl.getUniformLocation(P1,n));
+  ['D','N','k','view','pd','pn','ds','no','fd'].forEach(n=>U2[n]=gl.getUniformLocation(P2,n));
+  fbo.d=mkFbo();fbo.n=mkFbo();tmp.a=mkFbo();tmp.b=mkFbo();glOK=true;
+}
+function pass1(T,target,m,flick,flat){
+  if(!T.base)return false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target.f);gl.viewport(0,0,1920,1080);gl.useProgram(P1);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T.base);gl.uniform1i(U1.B,0);
+  const ws=[],es=[];
+  const lf=(m==='n'&&T.lightfire)?w.light*w.fire:0;
+  SW.forEach((s,i)=>{const t=T[s.id];gl.activeTexture(gl.TEXTURE1+i);gl.bindTexture(gl.TEXTURE_2D,t||T.base);gl.uniform1i(U1['V'+i],1+i);
+    let x=t?w[s.id]:0; if(s.id==='fire'&&t&&m==='n')x=Math.max(x,flick);  if(lf>0){if(s.id==='fire')x=w.fire*(1-w.light);if(s.id==='light')x=w.light*(1-w.fire)} ws.push(x);es.push(flat?1:s.exp)});
+  gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,T.lightfire||T.base);gl.uniform1i(U1.V5,6);ws.push(lf);es.push(1.7);
+  gl.uniform1fv(U1['w[0]'],ws);gl.uniform1fv(U1['e[0]'],es);gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+function draw(now){
+  const flick=calm?0:.05+.05*Math.sin(now*.011)*Math.sin(now*.0047+1.3);
+  const wk=mode==='walk';const okD=k<1?(mode==='build'?passB():wk?passZ('d',0):pass1(tex.d,fbo.d,'d',0)):true, okN=k>0?(wk?passZ('n',flick):pass1(tex.n,fbo.n,'n',flick)):true;
+  if(!(okD&&okN))return false;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(P2);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fbo.d.t);gl.uniform1i(U2.D,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,fbo.n.t);gl.uniform1i(U2.N,1);
+  gl.uniform1f(U2.k,k);gl.uniform4fv(U2.view,view);gl.uniform1f(U2.fd,wk?0:1);
+  if(wk){gl.uniform3f(U2.ds,1,1,1);gl.uniform3f(U2.no,0,0,0)}else{gl.uniform3f(U2.ds,230/233,225/228.5,216/218.1);gl.uniform3f(U2.no,-2.1/255,-3.1/255,-2.5/255)}
+  gl.uniform3f(U2.pd,230/255,225/255,216/255);gl.uniform3f(U2.pn,18/255,16/255,14/255);
+  gl.drawArrays(gl.TRIANGLES,0,3);return true;
+}
+
+/* ---------- loop ---------- */
+let t0=0;
+function frame(now){
+  const dt=Math.min(.05,(now-t0)/1000||.016);t0=now;
+  if(kT<1){kT=Math.min(1,kT+dt/1.5);k=kFrom+(kTo-kFrom)*ease(kT);paint();dirty=true}
+  if(!drag&&Math.abs(focusTo-focusX)>.0005){focusX=calm?focusTo:focusX+(focusTo-focusX)*Math.min(1,dt*(clipOn?1.1:4));layout()}
+  if(mode==='walk'&&zT<1&&ztex[zTo][night?'n':'d'].base){zT=Math.min(1,zT+dt/.9);dirty=true}
+  if(mode==='build'){if(bpos!==bTo){const st=dt*(calm?99:1.15);bpos=Math.abs(bTo-bpos)<=st?bTo:bpos+Math.sign(bTo-bpos)*st;dirty=true}
+    const r=Math.round(bpos);if(r!==bShown){bShown=r;BUILD.forEach((b,i)=>b.el.toggleAttribute('aria-current',i===r));$('#lede').textContent=(r+1)+'. '+BUILD[r].c}}
+  SW.forEach(s=>{const g=(on[s.id]||!(night||s.day))?0:1,o=w[s.id];w[s.id]=Math.abs(g-o)<.004?g:o+(g-o)*Math.min(1,dt*(calm?60:6));if(w[s.id]!==o)dirty=true});
+  if(glOK&&(dirty||((mode==='model'||(mode==='walk'&&ZONES[zTo].sw.includes('fire')))&&k>0&&on.fire&&!calm))){dirty=false;cv.classList.toggle('on',draw(now))}
+  requestAnimationFrame(frame);
+}
+
+try{init()}catch(err){document.body.classList.add('nogl');cv.remove()}
+setPins(PINS);setMode(night,true);layout();
+if(glOK){
+  const first=night?'n':'d',second=night?'d':'n';
+  load(first,'base').then(()=>Promise.all(Object.keys(IMG[first]).filter(i=>i!=='base').map(i=>load(first,i))))
+    .then(()=>load(second,'base')).then(()=>Promise.all(Object.keys(IMG[second]).filter(i=>i!=='base').map(i=>load(second,i))));
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
